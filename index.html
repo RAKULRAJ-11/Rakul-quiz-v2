@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rakul's Quiz & Madlib 💖</title>
+<style>
+  :root {
+    --bg1: #160a24;
+    --bg2: #2d1240;
+    --bg3: #4a154b;
+    --card: rgba(20, 12, 34, 0.84);
+    --border: rgba(255, 182, 212, 0.25);
+    --accent: #ff5ca8;
+    --accent2: #a855f7;
+    --text: #fdf2f8;
+    --muted: #e5c6d8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg3), #1c0f30);
+    background-size: 400% 400%;
+    animation: bgShift 14s ease infinite;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 40px;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .app { width: 100%; max-width: 700px; }
+
+  h1 {
+    text-align: center;
+    font-size: 1.9rem;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 18px rgba(255, 92, 168, 0.35);
+  }
+
+  .stage-wrap {
+    width: 100%;
+    height: 245px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #1b0f32 0%, #3a1954 68%, #221033 100%);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.42);
+    margin-bottom: 18px;
+  }
+
+  .stage-wrap svg { width: 100%; height: 100%; display: block; }
+
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 20px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  h2 { font-size: 1.25rem; margin-bottom: 14px; color: #ffd6e9; }
+  h3 { font-size: 1.15rem; margin: 10px 0; line-height: 1.45; }
+
+  .q-block {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .opt:hover { background: rgba(255, 92, 168, 0.14); }
+  .opt input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  label.field-label {
+    display: block;
+    font-size: 0.96rem;
+    margin: 12px 0 6px;
+    color: var(--muted);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 182, 212, 0.35);
+    background: rgba(12, 6, 22, 0.75);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255, 92, 168, 0.2);
+  }
+
+  button {
+    margin-top: 16px;
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+
+  .msg {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .msg.warn { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+  .msg.success { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+  .msg.info { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.45); color: #bfdbfe; }
+  .msg.error { background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(239, 68, 68, 0.5); color: #fecaca; }
+
+  .hidden { display: none !important; }
+  hr.div { border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 18px 0; }
+
+  /* ---------- Animations ---------- */
+  @keyframes lookSweep {
+    0%, 100% { transform: translateX(-28px) rotate(-4deg); }
+    50% { transform: translateX(28px) rotate(4deg); }
+  }
+  .boy-look { transform-origin: 300px 180px; animation: lookSweep 3.4s ease-in-out infinite; }
+
+  @keyframes legSwingA {
+    0%, 100% { transform: rotate(16deg); }
+    50% { transform: rotate(-16deg); }
+  }
+  @keyframes legSwingB {
+    0%, 100% { transform: rotate(-16deg); }
+    50% { transform: rotate(16deg); }
+  }
+  .leg-a { transform-box: fill-box; transform-origin: top center; animation: legSwingA 0.7s ease-in-out infinite; }
+  .leg-b { transform-box: fill-box; transform-origin: top center; animation: legSwingB 0.7s ease-in-out infinite; }
+
+  @keyframes flySmooth {
+    0% { transform: translate(-180px, 22px); }
+    50% { transform: translate(0px, -16px); }
+    100% { transform: translate(190px, -22px); }
+  }
+  .fly-all { animation: flySmooth 5.6s ease-in-out infinite alternate; }
+
+  @keyframes flyWobble {
+    0% { transform: translate(-165px, -8px) rotate(-4deg); }
+    25% { transform: translate(-45px, 20px) rotate(7deg); }
+    50% { transform: translate(35px, -6px) rotate(-6deg); }
+    75% { transform: translate(115px, 16px) rotate(5deg); }
+    100% { transform: translate(185px, -8px) rotate(-2deg); }
+  }
+  .fly-half { transform-origin: 300px 135px; animation: flyWobble 5s ease-in-out infinite alternate; }
+
+  @keyframes popBalloon {
+    0%, 28% { opacity: 1; transform: scale(1); }
+    38% { opacity: 0.95; transform: scale(1.45); }
+    45%, 100% { opacity: 0; transform: scale(0); }
+  }
+  .pop-b1 { transform-box: fill-box; transform-origin: center; animation: popBalloon 2.8s infinite; }
+  .pop-b2 { transform-box: fill-box; transform-origin: center; animation: popBalloon 2.8s 0.45s infinite; }
+
+  @keyframes fallWalk {
+    0% { transform: translate(-190px, -62px) rotate(-14deg); }
+    25% { transform: translate(-185px, 10px) rotate(6deg); }
+    34% { transform: translate(-170px, 10px) rotate(0deg); }
+    100% { transform: translate(210px, 10px) rotate(0deg); }
+  }
+  .fall-and-walk { transform-origin: 300px 180px; animation: fallWalk 5.8s linear infinite; }
+
+  @keyframes bikeBlush {
+    0% { transform: translateX(-230px); }
+    34%, 58% { transform: translateX(0px); }
+    100% { transform: translateX(310px); }
+  }
+  .bike-blush { animation: bikeBlush 4.8s ease-in-out infinite; }
+
+  @keyframes heartPulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.45; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
+  .heart-p { transform-box: fill-box; transform-origin: center; animation: heartPulse 1s ease-in-out infinite; }
+
+  @keyframes dogBounce {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-11px) rotate(3deg); }
+  }
+  .dog-laugh { transform-box: fill-box; transform-origin: center; animation: dogBounce 0.45s ease-in-out infinite; }
+
+  @keyframes girlApproach {
+    0% { transform: translateX(-185px); opacity: 1; }
+    45% { transform: translateX(-44px); opacity: 1; }
+    49%, 100% { transform: translateX(-44px); opacity: 0; }
+  }
+  .girl-walk { animation: girlApproach 5.6s ease-in-out infinite; }
+
+  @keyframes pairRide {
+    0%, 47% { transform: translateX(-12px); }
+    100% { transform: translateX(320px); }
+  }
+  .pair-ride { animation: pairRide 5.6s ease-in-out infinite; }
+
+  @keyframes pairFadeIn {
+    0%, 46% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+  }
+  .girl-on-bike { animation: pairFadeIn 5.6s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>💖 Quiz &amp; Madlib Game</h1>
+
+  <div class="stage-wrap" id="stage"></div>
+
+  <!-- STEP 1: QUIZ -->
+  <div class="card" id="step-quiz">
+    <h2>Part 1: How well do you know Rakul?</h2>
+    <div id="questions-container"></div>
+    <button id="btn-submit-quiz">Submit Quiz</button>
+    <div id="quiz-warn" class="msg warn hidden"></div>
+  </div>
+
+  <!-- STEP 2: QUIZ RESULT + NAAZ QUESTION -->
+  <div class="card hidden" id="step-result">
+    <h2 id="score-heading"></h2>
+    <div id="score-msg" class="msg"></div>
+    <hr class="div" />
+    <form id="naaz-form">
+      <label class="field-label" for="naaz-input">Which part of Rakul do u like the most? Explain in a few words (BODY PART):</label>
+      <input type="text" id="naaz-input" autocomplete="off" />
+      <button type="submit">Submit Answer</button>
+    </form>
+    <div id="naaz-warn" class="msg warn hidden"></div>
+    <div id="naaz-sweet" class="msg success hidden">Awwww 🤭✨, sweet 🤍</div>
+    <button id="btn-go-madlib" class="hidden">Go to Madlib Game ➡️</button>
+  </div>
+
+  <!-- STEP 3: MADLIB GAME -->
+  <div class="card hidden" id="step-madlib">
+    <h2>🤪 MADLIB GAME</h2>
+    <div id="rakul-err" class="msg error hidden"></div>
+    <form id="madlib-form">
+      <label class="field-label" for="m-name">Enter ur name:</label>
+      <input type="text" id="m-name" autocomplete="off" />
+      <label class="field-label" for="m-body">Enter ur fav part of bdy:</label>
+      <input type="text" id="m-body" autocomplete="off" />
+      <label class="field-label" for="m-animal">Name an animal u think that is stupid &amp; nasty:</label>
+      <input type="text" id="m-animal" autocomplete="off" />
+      <button type="submit">submit answer!</button>
+    </form>
+    <div id="madlib-warn" class="msg warn hidden"></div>
+  </div>
+
+  <!-- STEP 4: FINAL OUTPUT -->
+  <div class="card hidden" id="step-final">
+    <h2>🎉 Your Result</h2>
+    <h3 id="res-1"></h3>
+    <h3 id="res-2"></h3>
+    <h3 id="res-3"></h3>
+    <hr class="div" />
+    <button id="btn-next-replay">Next ➡️</button>
+  </div>
+
+  <!-- STEP 5: REPLAY -->
+  <div class="card hidden" id="step-replay">
+    <h2>🔄 Play Again?</h2>
+    <div id="replay-warn" class="msg warn hidden"></div>
+    <form id="replay-form">
+      <label class="field-label" for="replay-input">Do you wanna play again (yes/no)?</label>
+      <input type="text" id="replay-input" autocomplete="off" />
+      <button type="submit">Submit</button>
+    </form>
+    <div id="bye-msg" class="msg success hidden">Bye! catch you later! 💖</div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmUn1b4X3sR8I5nz75ALj35w6HtujnDpPCEZsBbtUyEA_HxmGOdQvOXM0W797HDTqkw/exec";
+
+const sessionId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2, 7));
+
+const logState = {
+  quiz: {},
+  score: null,
+  naaz: "",
+  name: "",
+  body: "",
+  animal: "",
+  rakulAttempts: 0,
+  replay: ""
+};
+
+function track(eventName, field = "", value = "") {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_")) return;
+  fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      timestamp: new Date().toISOString(),
+      sessionId,
+      event: eventName,
+      field,
+      value: String(value),
+      allData: logState
+    })
+  }).catch(() => {});
+}
+
+track("page_opened");
+
+document.addEventListener("change", (e) => {
+  if (e.target.matches('input[type="radio"]')) {
+    logState.quiz[e.target.name] = e.target.value;
+    track("option_clicked", e.target.name, e.target.value);
+  }
+});
+
+document.addEventListener("blur", (e) => {
+  if (e.target.matches('input[type="text"]')) {
+    const val = e.target.value.trim();
+    if (!val) return;
+    if (e.target.id === "naaz-input") logState.naaz = val;
+    if (e.target.id === "m-name") logState.name = val;
+    if (e.target.id === "m-body") logState.body = val;
+    if (e.target.id === "m-animal") logState.animal = val;
+    if (e.target.id === "replay-input") logState.replay = val;
+    track("text_typed", e.target.id, val);
+  }
+}, true);
+
+document.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON") {
+    track("button_clicked", e.target.id || "submit", e.target.textContent.trim());
+  }
+});
+
+const questions = [
+  {
+    prompt: "What is the name that Rakul used to call u?",
+    options: { a: "Subash", b: "subash chandra bose", c: "Pandit Jawaharlal Nehru" },
+    correct: "a",
+  },
+  {
+    prompt: "What kind of earring does he wear?",
+    options: { a: "Drop and dangle", b: "Stud", c: "Hoop" },
+    correct: "b",
+  },
+  {
+    prompt: "which of ur friend , is not the friend of rakul",
+    options: { a: "Riveena", b: "Yoga", c: "Poojai" },
+    correct: "c",
+  },
+  {
+    prompt: "which kind of character describes RAKUL well?",
+    options: { a: "Playboy - but single", b: "Nerdy - so much attitude", c: "so sweet - but too Rude" },
+    correct: "a",
+  },
+];
+
+let attempt = 0;
+
+const qContainer = document.getElementById("questions-container");
+questions.forEach((q, i) => {
+  const block = document.createElement("div");
+  block.className = "q-block";
+  block.innerHTML = `<div class="q-title">Q${i + 1}. ${q.prompt}</div>` +
+    Object.entries(q.options).map(([k, v]) =>
+      `<label class="opt"><input type="radio" name="q_${i}" value="${k}"> (${k}) ${v}</label>`
+    ).join("");
+  qContainer.appendChild(block);
+});
+
+function showStep(id) {
+  ["step-quiz", "step-result", "step-madlib", "step-final", "step-replay"].forEach(s => {
+    document.getElementById(s).classList.toggle("hidden", s !== id);
+  });
+}
+
+function sceneDefs() {
+  return `
+    <defs>
+      <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffd5b5"/>
+        <stop offset="100%" stop-color="#e3a67c"/>
+      </linearGradient>
+      <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#291738"/>
+        <stop offset="55%" stop-color="#4c2863"/>
+        <stop offset="100%" stop-color="#1b0e26"/>
+      </linearGradient>
+      <linearGradient id="jacketGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3b82f6"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
+      </linearGradient>
+      <linearGradient id="dressGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff6fb5"/>
+        <stop offset="100%" stop-color="#c026d3"/>
+      </linearGradient>
+    </defs>
+  `;
+}
+
+function sceneBaseBg() {
+  return `
+    ${sceneDefs()}
+    <circle cx="95" cy="46" r="22" fill="#ffe6f2" opacity="0.14"/>
+    <circle cx="530" cy="38" r="2.2" fill="#fff" opacity="0.65"/>
+    <circle cx="465" cy="64" r="1.8" fill="#fff" opacity="0.5"/>
+    <circle cx="155" cy="72" r="2" fill="#fff" opacity="0.5"/>
+    <rect x="0" y="210" width="600" height="35" fill="#140922"/>
+    <line x1="0" y1="210" x2="600" y2="210" stroke="#ff99cc" stroke-opacity="0.35" stroke-width="2"/>
+  `;
+}
+
+function boyCharacterSVG(x, y, opts = {}) {
+  const {
+    smile = true,
+    blush = false,
+    binoculars = false,
+    walking = false,
+    seated = false,
+    raiseArms = false,
+  } = opts;
+
+  const legClassA = walking ? "leg-a" : "";
+  const legClassB = walking ? "leg-b" : "";
+
+  return `
+    ${raiseArms
+      ? `<path d="M${x-16} ${y+34} Q${x-34} ${y+8} ${x-22} ${y-22}" fill="none" stroke="#2563eb" stroke-width="11" stroke-linecap="round"/>
+         <circle cx="${x-22}" cy="${y-24}" r="6.5" fill="url(#skinGrad)"/>`
+      : `<path d="M${x-17} ${y+34} Q${x-29} ${y+56} ${x-20} ${y+74}" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+         <circle cx="${x-19}" cy="${y+76}" r="5.8" fill="url(#skinGrad)"/>`
+    }
+
+    ${seated ? `
+      <path d="M${x-7} ${y+76} L${x-22} ${y+96} L${x-12} ${y+108}" fill="none" stroke="#1e293b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="${x-10}" cy="${y+110}" rx="9" ry="5" fill="#0f172a"/>
+      <path d="M${x+8} ${y+76} L${x+24} ${y+96} L${x+34} ${y+106}" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="${x+37}" cy="${y+108}" rx="9" ry="5" fill="#0f172a"/>
+    ` : `
+      <g class="${legClassB}">
+        <rect x="${x-14}" y="${y+74}" width="12" height="36" rx="6" fill="#1e293b"/>
+        <path d="M${x-16} ${y+106} Q${x-10} ${y+118} ${x+3} ${y+116} L${x+3} ${y+108} L${x-14} ${y+106} Z" fill="#0f172a"/>
+      </g>
+      <g class="${legClassA}">
+        <rect x="${x+2}" y="${y+74}" width="12" height="36" rx="6" fill="#334155"/>
+        <path d="M${x} ${y+106} Q${x+6} ${y+118} ${x+19} ${y+116} L${x+19} ${y+108} L${x+2} ${y+106} Z" fill="#111827"/>
+      </g>
+    `}
+
+    <path d="M${x-21} ${y+32} Q${x} ${y+24} ${x+21} ${y+32} L${x+17} ${y+78} L${x-17} ${y+78} Z" fill="url(#jacketGrad)"/>
+    <polygon points="${x-8},${y+31} ${x+8},${y+31} ${x},${y+64}" fill="#f8fafc"/>
+    <path d="M${x-17} ${y+72} L${x+17} ${y+72} L${x+17} ${y+80} L${x-17} ${y+80} Z" fill="#0f172a"/>
+    <rect x="${x-4}" y="${y+71}" width="8" height="10" rx="1.5" fill="#fbbf24"/>
+    <circle cx="${x+20}" cy="${y+3}" r="2.6" fill="#38bdf8"/>
+
+    <rect x="${x-6}" y="${y+16}" width="12" height="15" rx="5" fill="url(#skinGrad)"/>
+    <path d="M${x-18} ${y-6} C${x-18} ${y-24} ${x+18} ${y-24} ${x+18} ${y-6} C${x+18} ${y+12} ${x+9} ${y+22} ${x} ${y+22} C${x-9} ${y+22} ${x-18} ${y+12} ${x-18} ${y-6} Z" fill="url(#skinGrad)"/>
+    <path d="M${x-20} ${y-6} C${x-24} ${y-30} ${x-4} ${y-38} ${x+12} ${y-32} C${x+24} ${y-27} ${x+24} ${y-12} ${x+19} ${y-3} C${x+14} ${y-15} ${x+5} ${y-17} ${x-2} ${y-10} C${x-9} ${y-18} ${x-15} ${y-14} ${x-20} ${y-6} Z" fill="url(#hairGrad)"/>
+    <path d="M${x-12} ${y-28} Q${x+2} ${y-34} ${x+14} ${y-24}" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round"/>
+
+    ${binoculars ? `
+      <rect x="${x-18}" y="${y-11}" width="16" height="13" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.8"/>
+      <rect x="${x+2}" y="${y-11}" width="16" height="13" rx="4" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.8"/>
+      <circle cx="${x-10}" cy="${y-4.5}" r="3.4" fill="#38bdf8"/>
+      <circle cx="${x+10}" cy="${y-4.5}" r="3.4" fill="#38bdf8"/>
+      <rect x="${x-2}" y="${y-7}" width="4" height="5" fill="#475569"/>
+    ` : `
+      <path d="M${x-13} ${y-10} Q${x-8} ${y-13} ${x-4} ${y-10}" fill="none" stroke="#291738" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M${x+4} ${y-10} Q${x+8} ${y-13} ${x+13} ${y-10}" fill="none" stroke="#291738" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="${x-8}" cy="${y-4}" r="3" fill="#18181b"/>
+      <circle cx="${x+8}" cy="${y-4}" r="3" fill="#18181b"/>
+      <circle cx="${x-7}" cy="${y-5}" r="1.1" fill="#fff"/>
+      <circle cx="${x+9}" cy="${y-5}" r="1.1" fill="#fff"/>
+      <path d="M${x} ${y-2} L${x-2} ${y+5} L${x+2} ${y+5}" fill="none" stroke="#b97a56" stroke-width="1.8" stroke-linecap="round"/>
+    `}
+    ${blush ? `
+      <ellipse cx="${x-12}" cy="${y+5}" rx="4.8" ry="2.6" fill="#ff4d8d" opacity="0.65"/>
+      <ellipse cx="${x+12}" cy="${y+5}" rx="4.8" ry="2.6" fill="#ff4d8d" opacity="0.65"/>
+    ` : ""}
+    ${smile
+      ? `<path d="M${x-6} ${y+12} Q${x} ${y+18} ${x+6} ${y+12}" fill="none" stroke="#7f1d1d" stroke-width="2.4" stroke-linecap="round"/>`
+      : `<path d="M${x-6} ${y+16} Q${x} ${y+11} ${x+6} ${y+16}" fill="none" stroke="#7f1d1d" stroke-width="2.4" stroke-linecap="round"/>`
+    }
+
+    ${raiseArms
+      ? `<path d="M${x+16} ${y+34} Q${x+34} ${y+8} ${x+22} ${y-22}" fill="none" stroke="#3b82f6" stroke-width="11" stroke-linecap="round"/>
+         <circle cx="${x+22}" cy="${y-24}" r="6.5" fill="url(#skinGrad)"/>`
+      : binoculars
+        ? `<path d="M${x+16} ${y+35} Q${x+24} ${y+14} ${x+12} ${y-2}" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>
+           <circle cx="${x+11}" cy="${y-3}" r="5.5" fill="url(#skinGrad)"/>`
+        : `<path d="M${x+17} ${y+34} Q${x+31} ${y+55} ${x+22} ${y+72}" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>
+           <circle cx="${x+22}" cy="${y+74}" r="5.8" fill="url(#skinGrad)"/>`
+    }
+  `;
+}
+
+function girlCharacterSVG(x, y, walking = false) {
+  const legClassA = walking ? "leg-a" : "";
+  const legClassB = walking ? "leg-b" : "";
+  return `
+    <path d="M${x-18} ${y-8} C${x-26} ${y+14} ${x-22} ${y+44} ${x-14} ${y+56} L${x+14} ${y+56} C${x+22} ${y+44} ${x+26} ${y+14} ${x+18} ${y-8} Z" fill="#231130"/>
+    <g class="${legClassB}">
+      <rect x="${x-10}" y="${y+74}" width="8" height="32" rx="4" fill="url(#skinGrad)"/>
+      <ellipse cx="${x-6}" cy="${y+108}" rx="7" ry="4" fill="#f472b6"/>
+    </g>
+    <g class="${legClassA}">
+      <rect x="${x+2}" y="${y+74}" width="8" height="32" rx="4" fill="url(#skinGrad)"/>
+      <ellipse cx="${x+6}" cy="${y+108}" rx="7" ry="4" fill="#f472b6"/>
+    </g>
+    <path d="M${x-12} ${y+26} L${x+12} ${y+26} L${x+26} ${y+78} L${x-26} ${y+78} Z" fill="url(#dressGrad)"/>
+    <path d="M${x-12} ${y+30} Q${x-22} ${y+52} ${x-16} ${y+66}" fill="none" stroke="url(#skinGrad)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M${x+12} ${y+30} Q${x+22} ${y+52} ${x+16} ${y+66}" fill="none" stroke="url(#skinGrad)" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y+2}" r="16" fill="url(#skinGrad)"/>
+    <path d="M${x-17} ${y-4} Q${x} ${y-25} ${x+17} ${y-4} Q${x+8} ${y-12} ${x-17} ${y-4}" fill="#231130"/>
+    <circle cx="${x-6}" cy="${y+2}" r="2.4" fill="#18181b"/>
+    <circle cx="${x+6}" cy="${y+2}" r="2.4" fill="#18181b"/>
+    <ellipse cx="${x-9}" cy="${y+7}" rx="3.8" ry="2" fill="#fb7185" opacity="0.65"/>
+    <ellipse cx="${x+9}" cy="${y+7}" rx="3.8" ry="2" fill="#fb7185" opacity="0.65"/>
+    <path d="M${x-4} ${y+11} Q${x} ${y+15} ${x+4} ${y+11}" fill="none" stroke="#9d174d" stroke-width="2" stroke-linecap="round"/>
+  `;
+}
+
+function motorcycleSVG(x, y) {
+  return `
+    <path d="M${x-48} ${y+22} L${x-14} ${y-6} L${x+34} ${y-6} L${x+52} ${y+22} Z" fill="#ef4444"/>
+    <rect x="${x-22}" y="${y-16}" width="54" height="12" rx="5" fill="#1e293b"/>
+    <line x1="${x+28}" y1="${y-6}" x2="${x+44}" y2="${y-28}" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${x-46}" cy="${y+24}" r="22" fill="none" stroke="#e2e8f0" stroke-width="7"/>
+    <circle cx="${x-46}" cy="${y+24}" r="6" fill="#94a3b8"/>
+    <circle cx="${x+52}" cy="${y+24}" r="22" fill="none" stroke="#e2e8f0" stroke-width="7"/>
+    <circle cx="${x+52}" cy="${y+24}" r="6" fill="#94a3b8"/>
+  `;
+}
+
+function setStage(svgInner) {
+  document.getElementById("stage").innerHTML = `<svg viewBox="0 0 600 245" xmlns="http://www.w3.org/2000/svg">${sceneBaseBg()}${svgInner}</svg>`;
+}
+
+function showBinocularsScene() {
+  setStage(`
+    <text x="18" y="28" fill="#ffd6e9" font-size="13">Watching closely... 👀</text>
+    <g class="boy-look">
+      ${boyCharacterSVG(300, 96, { binoculars: true, smile: true })}
+    </g>
+  `);
+}
+
+function showFlyingAllScene() {
+  setStage(`
+    <text x="18" y="28" fill="#ffd6e9" font-size="13">4/4! Holding 4 balloons &amp; flying high! 🎈</text>
+    <g class="fly-all">
+      <line x1="262" y1="66" x2="274" y2="74" stroke="#f8fafc" stroke-width="1.6"/>
+      <line x1="286" y1="62" x2="286" y2="74" stroke="#f8fafc" stroke-width="1.6"/>
+      <line x1="314" y1="62" x2="312" y2="74" stroke="#f8fafc" stroke-width="1.6"/>
+      <line x1="338" y1="66" x2="324" y2="74" stroke="#f8fafc" stroke-width="1.6"/>
+      <ellipse cx="256" cy="48" rx="15" ry="19" fill="#f59e0b"/>
+      <ellipse cx="284" cy="40" rx="16" ry="20" fill="#ff5ca8"/>
+      <ellipse cx="314" cy="36" rx="17" ry="21" fill="#38bdf8"/>
+      <ellipse cx="342" cy="46" rx="15" ry="19" fill="#a855f7"/>
+      ${boyCharacterSVG(300, 96, { smile: true, blush: true, raiseArms: true })}
+    </g>
+  `);
+}
+
+function showFlyingHalfScene() {
+  setStage(`
+    <text x="18" y="28" fill="#ffd6e9" font-size="13">3/4! Half popped, wobbling... but still flying!</text>
+    <g class="fly-half">
+      <line x1="286" y1="62" x2="288" y2="74" stroke="#f8fafc" stroke-width="1.6"/>
+      <line x1="314" y1="62" x2="312" y2="74" stroke="#f8fafc" stroke-width="1.6"/>
+      <ellipse cx="284" cy="40" rx="16" ry="20" fill="#ff5ca8"/>
+      <ellipse cx="314" cy="36" rx="17" ry="21" fill="#38bdf8"/>
+      <g class="pop-b1"><ellipse cx="256" cy="48" rx="15" ry="19" fill="#f59e0b"/></g>
+      <g class="pop-b2"><ellipse cx="342" cy="46" rx="15" ry="19" fill="#a855f7"/></g>
+      ${boyCharacterSVG(300, 96, { smile: false, raiseArms: true })}
+    </g>
+  `);
+}
+
+function showFallWalkScene() {
+  setStage(`
+    <text x="18" y="28" fill="#ffd6e9" font-size="13">Balloons popped! Walking to Page 2...</text>
+    <g class="pop-b1"><circle cx="115" cy="54" r="11" fill="#ff5ca8"/></g>
+    <g class="pop-b2"><circle cx="148" cy="46" r="11" fill="#a855f7"/></g>
+    <g class="fall-and-walk">
+      ${boyCharacterSVG(300, 96, { smile: false, walking: true })}
+    </g>
+  `);
+}
+
+function showBlushBikeScene() {
+  setStage(`
+    <text x="18" y="28" fill="#ffd6e9" font-size="13">Blushing &amp; riding to Page 3! 🏍️💖</text>
+    <g class="bike-blush">
+      <path class="heart-p" d="M304 58 C295 45, 278 52, 289 67 L304 80 L319 67 C330 52, 313 45, 304 58Z" fill="#ff4d88"/>
+      ${motorcycleSVG(300, 184)}
+      ${boyCharacterSVG(314, 94, { smile: true, blush: true, seated: true })}
+    </g>
+  `);
+}
+
+function showLaughingDogScene() {
+  setStage(`
+    <text x="18" y="28" fill="#fecaca" font-size="13">Doggy is laughing at you! HA HA HA!</text>
+    <g class="dog-laugh">
+      <rect x="262" y="168" width="14" height="36" rx="7" fill="#b45309"/>
+      <rect x="284" y="170" width="14" height="34" rx="7" fill="#d97706"/>
+      <rect x="314" y="170" width="14" height="34" rx="7" fill="#d97706"/>
+      <rect x="334" y="168" width="14" height="36" rx="7" fill="#b45309"/>
+      <ellipse cx="305" cy="162" rx="50" ry="28" fill="#d97706"/>
+      <path d="M352 152 Q382 128 372 108" fill="none" stroke="#92400e" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="294" cy="112" r="34" fill="#f59e0b"/>
+      <ellipse cx="260" cy="108" rx="12" ry="25" transform="rotate(-16 260 108)" fill="#92400e"/>
+      <ellipse cx="328" cy="108" rx="12" ry="25" transform="rotate(16 328 108)" fill="#92400e"/>
+      <path d="M276 105 Q283 98 290 105" fill="none" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M298 105 Q305 98 312 105" fill="none" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="294" cy="122" rx="16" ry="11" fill="#fde68a"/>
+      <circle cx="294" cy="117" r="5" fill="#1f2937"/>
+      <path d="M278 126 Q294 146 310 126 Z" fill="#7f1d1d"/>
+      <ellipse cx="294" cy="135" rx="8" ry="5.5" fill="#fb7185"/>
+      <text x="372" y="92" fill="#fde68a" font-size="20" font-weight="800">HA!</text>
+      <text x="195" y="92" fill="#fde68a" font-size="20" font-weight="800">HA!</text>
+    </g>
+  `);
+}
+
+function showPickupRideScene() {
+  setStage(`
+    <text x="18" y="28" fill="#ffd6e9" font-size="13">Picked her up &amp; riding off together! 🏍️💖</text>
+    <g class="girl-walk">
+      ${girlCharacterSVG(300, 100, true)}
+    </g>
+    <g class="pair-ride">
+      ${motorcycleSVG(300, 184)}
+      <g class="girl-on-bike">
+        ${girlCharacterSVG(274, 96, false)}
+      </g>
+      ${boyCharacterSVG(316, 94, { smile: true, blush: true, seated: true })}
+    </g>
+  `);
+}
+
+showBinocularsScene();
+
+document.getElementById("btn-submit-quiz").addEventListener("click", () => {
+  const warn = document.getElementById("quiz-warn");
+  let score = 0;
+  for (let i = 0; i < questions.length; i++) {
+    const picked = document.querySelector(`input[name="q_${i}"]:checked`);
+    if (!picked) {
+      warn.textContent = "Please answer all questions first! 😊";
+      warn.classList.remove("hidden");
+      return;
+    }
+    if (picked.value === questions[i].correct) score++;
+  }
+  warn.classList.add("hidden");
+  logState.score = score;
+
+  document.getElementById("score-heading").textContent = `You got ${score}/${questions.length} correct!`;
+  const scoreMsg = document.getElementById("score-msg");
+  if (score === questions.length) {
+    scoreMsg.className = "msg success";
+    scoreMsg.textContent = "Congratulations! 😘 You got all 4 questions right 😁💖!";
+    showFlyingAllScene();
+  } else if (score === 3) {
+    scoreMsg.className = "msg info";
+    scoreMsg.textContent = "So close! 3/4 — balloons are wobbling! ✨";
+    showFlyingHalfScene();
+  } else {
+    scoreMsg.className = "msg info";
+    scoreMsg.textContent = "Better luck next time! 😒✨";
+    showFallWalkScene();
+  }
+  track("quiz_submitted", "score", score);
+  showStep("step-result");
+});
+
+document.getElementById("naaz-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = document.getElementById("naaz-input").value.trim();
+  const warn = document.getElementById("naaz-warn");
+  if (!val) {
+    warn.textContent = "Type something sweet first! 🤭";
+    warn.classList.remove("hidden");
+    return;
+  }
+  warn.classList.add("hidden");
+  logState.naaz = val;
+  document.getElementById("naaz-sweet").classList.remove("hidden");
+  document.getElementById("btn-go-madlib").classList.remove("hidden");
+  showBlushBikeScene();
+});
+
+document.getElementById("btn-go-madlib").addEventListener("click", () => {
+  showBinocularsScene();
+  showStep("step-madlib");
+});
+
+document.getElementById("madlib-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("m-name").value.trim();
+  const body = document.getElementById("m-body").value.trim();
+  const animalRaw = document.getElementById("m-animal").value.trim();
+  const animal = animalRaw.toLowerCase();
+  const warn = document.getElementById("madlib-warn");
+  const err = document.getElementById("rakul-err");
+
+  if (!name || !body || !animal) {
+    warn.textContent = "Please fill in all three blanks! 😊";
+    warn.classList.remove("hidden");
+    return;
+  }
+  warn.classList.add("hidden");
+  logState.name = name;
+  logState.body = body;
+  logState.animal = animalRaw;
+
+  if (animal.includes("rakul")) {
+    attempt++;
+    logState.rakulAttempts = attempt;
+    if (attempt === 1) {
+      err.textContent = "ha ha got u 😂, not clever as him , type an animal name stoopid 🤣";
+    } else if (attempt === 2) {
+      err.textContent = "Again?? Seriously! bruh type an <animal name> 😒 & Try again 🙄";
+    } else {
+      err.textContent = "Okay, you're just teasing now. Pick a real animal!, or keep on trying 😂";
+    }
+    err.classList.remove("hidden");
+    showLaughingDogScene();
+    return;
+  }
+
+  err.classList.add("hidden");
+  document.getElementById("res-1").textContent = `${name} my Friend`;
+  document.getElementById("res-2").textContent = `I know  ${name} , u have beautiful ${body}`;
+  document.getElementById("res-3").textContent = `No matter what ${name}! u are stupid as ${animal} 😂`;
+  track("madlib_completed", "name", name);
+  showPickupRideScene();
+  showStep("step-final");
+});
+
+document.getElementById("btn-next-replay").addEventListener("click", () => {
+  showStep("step-replay");
+});
+
+document.getElementById("replay-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const choice = document.getElementById("replay-input").value.trim().toLowerCase();
+  const warn = document.getElementById("replay-warn");
+  const bye = document.getElementById("bye-msg");
+  logState.replay = choice;
+
+  if (choice === "yes") {
+    attempt = 0;
+    logState.rakulAttempts = 0;
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('input[type="text"]').forEach(t => t.value = "");
+    ["naaz-sweet", "btn-go-madlib", "rakul-err", "replay-warn", "bye-msg", "quiz-warn", "naaz-warn", "madlib-warn"]
+      .forEach(id => document.getElementById(id).classList.add("hidden"));
+    showBinocularsScene();
+    showStep("step-quiz");
+  } else if (choice === "no") {
+    warn.classList.add("hidden");
+    bye.classList.remove("hidden");
+  } else {
+    warn.textContent = "Please type 'yes' or 'no'.";
+    warn.classList.remove("hidden");
+  }
+});
+</script>
+</body>
+</html>
