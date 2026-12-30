@@ -52,15 +52,17 @@
   }
 
   /* ---------- Door Entry Screen ---------- */
-  .door-screen {
+.door-screen {
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100vh;
     z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: radial-gradient(circle at center, #3b1754 0%, #140820 75%);
+    background: #140820;
     transition: opacity 0.6s ease;
   }
 
@@ -72,12 +74,15 @@
   .door-frame {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     display: flex;
     perspective: 1400px;
     pointer-events: none;
   }
 
   .door-panel {
+    flex: 0 0 50%;
     width: 50%;
     height: 100%;
     background:
