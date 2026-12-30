@@ -19,8 +19,12 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
+  html, body {
     min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
     background: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg3), #1c0f30);
@@ -374,7 +378,7 @@
   </div>
 </div>
 
-<div class="app">
+<div class="app" id="app-top">
   <h1>💖 Quiz &amp; Madlib Game</h1>
 
   <div class="stage-wrap" id="stage"></div>
@@ -475,6 +479,34 @@ function track(eventName, field = "", value = "") {
   }).catch(() => {});
 }
 
+function scrollToTopNow() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+
+  const appTop = document.getElementById("app-top");
+  if (appTop && typeof appTop.scrollIntoView === "function") {
+    appTop.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+
+  try {
+    if (window.frameElement) {
+      window.frameElement.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+    if (window.parent && window.parent !== window) {
+      window.parent.scrollTo(0, 0);
+    }
+  } catch (_) {}
+}
+
+function scheduleTopScroll() {
+  scrollToTopNow();
+  requestAnimationFrame(() => {
+    scrollToTopNow();
+    setTimeout(scrollToTopNow, 80);
+  });
+}
+
 track("page_opened");
 
 // Door Entry Logic
@@ -491,11 +523,16 @@ document.getElementById("door-form").addEventListener("submit", (e) => {
   logState.entryName = entryInput;
   track("door_opened", "entryName", entryInput);
 
+  scrollToTopNow();
+
   const doorScreen = document.getElementById("door-screen");
   doorScreen.classList.add("open");
   setTimeout(() => {
     doorScreen.classList.add("fade-out");
-    setTimeout(() => doorScreen.classList.add("hidden"), 600);
+    setTimeout(() => {
+      doorScreen.classList.add("hidden");
+      scheduleTopScroll();
+    }, 600);
   }, 950);
 });
 
@@ -566,6 +603,7 @@ function showStep(id) {
   ["step-quiz", "step-result", "step-madlib", "step-final", "step-replay"].forEach(s => {
     document.getElementById(s).classList.toggle("hidden", s !== id);
   });
+  scheduleTopScroll();
 }
 
 function sceneDefs() {
@@ -884,6 +922,7 @@ document.getElementById("naaz-form").addEventListener("submit", (e) => {
   document.getElementById("naaz-sweet").classList.remove("hidden");
   document.getElementById("btn-go-madlib").classList.remove("hidden");
   showBlushBikeScene();
+  scheduleTopScroll();
 });
 
 document.getElementById("btn-go-madlib").addEventListener("click", () => {
@@ -922,6 +961,7 @@ document.getElementById("madlib-form").addEventListener("submit", (e) => {
     }
     err.classList.remove("hidden");
     showLaughingDogScene();
+    scheduleTopScroll();
     return;
   }
 
