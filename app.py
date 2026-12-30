@@ -33,4 +33,4 @@ st.markdown(
 html_path = Path(__file__).parent / "index.html"
 html = html_path.read_text(encoding="utf-8")
 
-components.html(html, height=1050, scrolling=True)
+components.html(html, height=780, scrolling=True)
